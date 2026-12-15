@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de Extrato OFX para Excel — Klinger</title>
+<meta name="description" content="Converta o extrato OFX do banco para Excel direto no navegador. Grátis, privado, sem enviar nada e sem anúncio.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07130c;color:#e8f5ec}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4ade80}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:10px 0}
+h1 em{color:#4ade80;font-style:normal}
+.lede{color:#b7d8c2;font-size:17px;line-height:1.55}
+.drop{border:2px dashed rgba(74,222,128,.55);border-radius:20px;padding:38px 20px;text-align:center;background:rgba(22,163,74,.08);cursor:pointer;margin:26px 0}
+.drop:hover{background:rgba(22,163,74,.15)}
+.drop b{font-size:19px}.drop p{color:#b7d8c2;margin:8px 0 0}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:999px;padding:14px 24px;font-size:16px;font-weight:700;cursor:pointer}
+.main{background:#16a34a;color:#fff}.sec{background:#123322;color:#e8f5ec;border:1px solid rgba(74,222,128,.4)}
+button:disabled{opacity:.4;cursor:default}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.card{background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.3);border-radius:16px;padding:16px}
+.card b{font-size:24px;display:block}.card span{color:#b7d8c2;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#0a1f13;border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(74,222,128,.15)}
+th{color:#4ade80;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pos{color:#4ade80}.neg{color:#fda4af}
+.priv{background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:16px 18px;line-height:1.55;color:#d6efdf}
+footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}button{flex:1}}
+</style></head><body><div class="wrap">
+<span class="mono">Ferramenta empresarial · verde de Excel</span>
+<h1>Extrato OFX<br>virando <em>Excel</em>.</h1>
+<p class="lede">O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.</p>
+<div class="drop" id="drop"><b>Toque para escolher o extrato OFX</b><p>ou arraste o arquivo pra cá · pode ser mais de um</p></div>
+<input type="file" id="arq" accept=".ofx,.qfx,.txt" multiple hidden>
+<div class="btns">
+<button class="main" id="btnExcel" disabled>Baixar Excel</button>
+<button class="sec" id="btnPdf" disabled>Gerar PDF</button>
+<button class="sec" id="btnLimpar" disabled>Limpar</button>
+</div>
+<div id="saida"></div>
+<div class="priv"><b>Privado de verdade:</b> seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.</div>
+<footer>Feito pelo Klinger · <a href="https://klingersa.com.br/" style="color:#4ade80">klingersa.com.br</a></footer>
+</div>
+<a href="https://klingersa.com.br/" target="_blank" rel="noopener" style="position:fixed;right:16px;bottom:16px;z-index:9999;background:#ff4b1f;color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)">🏠 Confira outros projetos</a>
+<script>
+let transacoes=[];
+const drop=document.getElementById('drop'),arq=document.getElementById('arq');
+drop.onclick=()=>arq.click();
+drop.ondragover=e=>{e.preventDefault()};
+drop.ondrop=e=>{e.preventDefault();ler(e.dataTransfer.files)};
+arq.onchange=()=>ler(arq.files);
+function campo(bloco,tag){const m=bloco.match(new RegExp('<'+tag+'>([^<\\r\\n]*)','i'));return m?m[1].trim():''}
+function dataBR(s){const m=(s||'').match(/(\d{4})(\d{2})(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+function moeda(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+async function ler(files){
+  for(const f of files){
+    const txt=await f.text();
+    const blocos=txt.split(/<STMTTRN>/i).slice(1);
+    for(const b of blocos){
+      const valor=parseFloat((campo(b,'TRNAMT')||'0').replace(',','.'));
+      transacoes.push({data:dataBR(campo(b,'DTPOSTED')),tipo:campo(b,'TRNTYPE'),
+        descricao:campo(b,'MEMO')||campo(b,'NAME')||'(sem descrição)',
+        valor:isNaN(valor)?0:valor,arquivo:f.name});
+    }
+  }
+  transacoes.sort((a,b)=>a.data.split('/').reverse().join('').localeCompare(b.data.split('/').reverse().join('')));
+  mostrar();
+}
+function mostrar(){
+  const entradas=transacoes.filter(t=>t.valor>0).reduce((s,t)=>s+t.valor,0);
+  const saidas=transacoes.filter(t=>t.valor<0).reduce((s,t)=>s+t.valor,0);
+  let saldo=0;
+  const linhas=transacoes.map(t=>{saldo+=t.valor;
+    return '<tr><td>'+t.data+'</td><td>'+t.descricao+'</td><td class="'+(t.valor>=0?'pos':'neg')+'">'+moeda(t.valor)+'</td><td>'+moeda(saldo)+'</td></tr>'}).join('');
+  document.getElementById('saida').innerHTML=
+   '<div class="resumo"><div class="card"><b>'+transacoes.length+'</b><span>lançamentos</span></div>'+
+   '<div class="card"><b class="pos">'+moeda(entradas)+'</b><span>entrou</span></div>'+
+   '<div class="card"><b class="neg">'+moeda(saidas)+'</b><span>saiu</span></div>'+
+   '<div class="card"><b>'+moeda(entradas+saidas)+'</b><span>resultado do período</span></div></div>'+
+   '<table><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Saldo acumulado</th></tr>'+linhas+'</table>';
+  ['btnExcel','btnPdf','btnLimpar'].forEach(id=>document.getElementById(id).disabled=!transacoes.length);
+}
+document.getElementById('btnExcel').onclick=()=>{
+  let saldo=0;
+  const csv=['Data;Descrição;Tipo;Valor;Saldo acumulado;Arquivo'];
+  for(const t of transacoes){saldo+=t.valor;
+    csv.push([t.data,'"'+t.descricao.replace(/"/g,'""')+'"',t.tipo,t.valor.toFixed(2).replace('.',','),saldo.toFixed(2).replace('.',','),t.arquivo].join(';'))}
+  const blob=new Blob(['\ufeff'+csv.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='extrato.csv';a.click();
+};
+document.getElementById('btnPdf').onclick=()=>window.print();
+document.getElementById('btnLimpar').onclick=()=>{transacoes=[];document.getElementById('saida').innerHTML='';mostrar()};
+</script></body></html>
