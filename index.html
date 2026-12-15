@@ -220,4 +220,32 @@ body.moderno .card,body.moderno table{border-radius:6px!important}
   btn.addEventListener('click',function(){aplicar(!document.body.classList.contains('moderno'))});
 })();
 </script>
+<style>
+#temaBtn{left:16px!important;top:16px!important;bottom:auto!important}
+#estilosOfx{position:fixed;right:16px;top:16px;z-index:9998;display:flex;flex-direction:column;gap:6px;background:rgba(10,10,14,.72);padding:10px 12px;border-radius:16px;backdrop-filter:blur(8px)}
+#estilosOfx .rot{font:600 11px/1 monospace;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1}
+#estilosOfx .fileira{display:flex;gap:8px}
+#estilosOfx button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer;padding:0}
+body.ofx2{background:#fbfbf7!important;color:#191410!important}
+body.ofx2 h1,body.ofx2 h2,body.ofx2 p,body.ofx2 div,body.ofx2 span,body.ofx2 td{color:#191410!important}
+body.ofx2 b,body.ofx2 strong{color:#14532d!important}
+body.ofx3{background:#2a0f16!important;color:#fbeef1!important}
+body.ofx4{background:#0b1e2d!important;color:#e8f2fa!important}
+@media(max-width:640px){#estilosOfx{right:10px;top:10px;padding:7px 8px}#estilosOfx button{width:20px;height:20px}#temaBtn{left:10px!important;top:10px!important;padding:7px 10px!important;font-size:12px!important}}
+@media print{#estilosOfx{display:none!important}}
+</style>
+<div id="estilosOfx"><div class="rot">Estilo</div><div class="fileira">
+<button type="button" data-est="1" style="background:#16a34a" aria-label="Verde extrato"></button>
+<button type="button" data-est="2" style="background:#fbfbf7" aria-label="Branco de papel"></button>
+<button type="button" data-est="3" style="background:#7f1d2d" aria-label="Vinho"></button>
+<button type="button" data-est="4" style="background:#155e75" aria-label="Azul petróleo"></button>
+</div></div>
+<script>
+(function(){
+  function aplicar(n){document.body.classList.remove('ofx2','ofx3','ofx4');if(n>1)document.body.classList.add('ofx'+n);try{localStorage.setItem('estilo-ofx',String(n))}catch(e){}}
+  var salvo=1;try{salvo=parseInt(localStorage.getItem('estilo-ofx')||'1')}catch(e){}
+  aplicar(salvo);
+  document.querySelectorAll('#estilosOfx button').forEach(function(b){b.addEventListener('click',function(){aplicar(parseInt(b.dataset.est))})});
+})();
+</script>
 </body></html>
