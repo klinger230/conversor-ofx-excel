@@ -1,2062 +1,354 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conversor de Extrato OFX para Excel — Klinger</title>
-  <meta name="description" content="Converta o extrato OFX do banco para Excel direto no navegador. Grátis, privado, sem enviar nada e sem anúncio.">
-
-  <!-- Open Graph & Twitter -->
-  <meta property="og:title" content="Conversor de Extrato OFX para Excel">
-  <meta property="og:description" content="O extrato do banco virando planilha: entrou, saiu, saldo e PDF limpo pro contador. Sem enviar nada.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://klinger230.github.io/conversor-ofx-excel/">
-  <meta property="og:image" content="https://klinger230.github.io/conversor-ofx-excel/capa.png">
-  <meta name="twitter:card" content="summary_large_image">
-
-  <!-- Tipografia: Plus Jakarta Sans + JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <style>
-    /* ==========================================================================
-       DESIGN TOKENS — NEO-BANK DARK EMERALD (PADRÃO) & MODO CLARO BANCÁRIO
-       ========================================================================== */
-    :root,
-    html[data-theme="dark"] {
-      --bg: #060e0b;
-      --bg-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%);
-      --surface: #0c1914;
-      --surface-2: #10221b;
-      --surface-hover: #142b22;
-      --border: rgba(52, 211, 153, 0.16);
-      --border-strong: rgba(52, 211, 153, 0.32);
-
-      --text: #ecfdf5;
-      --text-secondary: #9bc4b3;
-      --text-muted: #648c7c;
-
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --emerald-hover: #059669;
-      --emerald-soft: rgba(16, 185, 129, 0.12);
-      --emerald-border: rgba(52, 211, 153, 0.28);
-
-      --coral: #fb7185;
-      --coral-soft: rgba(251, 113, 133, 0.12);
-      --coral-border: rgba(251, 113, 133, 0.28);
-
-      --header-bg: rgba(6, 14, 11, 0.82);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 18px 42px -12px rgba(0, 0, 0, 0.55);
-      --ring: 0 0 0 3px rgba(52, 211, 153, 0.3);
-
-      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-xl: 20px;
-      --radius-pill: 999px;
-    }
-
-    html[data-theme="light"] {
-      --bg: #f4f7f5;
-      --bg-glow: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.1), transparent 70%);
-      --surface: #ffffff;
-      --surface-2: #f8faf9;
-      --surface-hover: #f0f5f2;
-      --border: #dce7e1;
-      --border-strong: #bfd4c9;
-
-      --text: #0b1f17;
-      --text-secondary: #436154;
-      --text-muted: #6c877b;
-
-      --emerald: #059669;
-      --emerald-bright: #047857;
-      --emerald-hover: #047857;
-      --emerald-soft: #ecfdf5;
-      --emerald-border: #a7f3d0;
-
-      --coral: #e11d48;
-      --coral-soft: #fff1f2;
-      --coral-border: #fecdd3;
-
-      --header-bg: rgba(244, 247, 245, 0.86);
-      --shadow-sm: 0 2px 8px rgba(11, 31, 23, 0.05);
-      --shadow-md: 0 16px 36px -12px rgba(11, 31, 23, 0.08);
-      --ring: 0 0 0 3px rgba(5, 150, 105, 0.22);
-    }
-
-    /* ==========================================================================
-       RESET & BASE
-       ========================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg);
-      background-image: var(--bg-glow);
-      background-repeat: no-repeat;
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.55;
-      display: flex;
-      flex-direction: column;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    button, input, a {
-      font-family: inherit;
-    }
-
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible,
-    .dropzone:focus-visible {
-      outline: none;
-      box-shadow: var(--ring);
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .mono {
-      font-family: var(--font-mono);
-    }
-
-    .tabular {
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    /* ==========================================================================
-       CABEÇALHO FIXO (STICKY NAVBAR)
-       ========================================================================== */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      height: 64px;
-      background: var(--header-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #10b981, #047857);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--emerald-soft);
-      color: var(--emerald-bright);
-      border: 1px solid var(--emerald-border);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .header-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 13px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .header-link:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    /* ==========================================================================
-       HERO MODERNO
-       ========================================================================== */
-    .hero {
-      padding: 44px 0 30px;
-      text-align: center;
-    }
-
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald-bright);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-    }
-
-    .hero-pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald-bright);
-      box-shadow: 0 0 8px var(--emerald-bright);
-    }
-
-    .hero h1 {
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
-      margin-bottom: 14px;
-    }
-
-    .hero h1 .accent {
-      background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    html[data-theme="light"] .hero h1 .accent {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-sub {
-      font-size: clamp(15px, 1.7vw, 17px);
-      color: var(--text-secondary);
-      max-width: 650px;
-      margin: 0 auto 24px;
-      line-height: 1.62;
-    }
-
-    .trust-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px 22px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .trust-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .trust-item svg {
-      color: var(--emerald-bright);
-      flex-shrink: 0;
-    }
-
-    /* ==========================================================================
-       ÁREA DE UPLOAD (DROPZONE)
-       ========================================================================== */
-    .upload-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 20px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 24px;
-    }
-
-    .dropzone {
-      border: 1.5px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      background: var(--surface-2);
-      padding: 40px 24px 28px;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .dropzone:hover,
-    .dropzone.drag-over {
-      border-color: var(--emerald-bright);
-      background: var(--emerald-soft);
-    }
-
-    .dropzone-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald-bright);
-      display: grid;
-      place-items: center;
-      margin-bottom: 4px;
-    }
-
-    .dropzone-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .dropzone-sub {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-    }
-
-    .sample-row {
-      margin-top: 12px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      width: 100%;
-      max-width: 340px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .btn-sample {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: 0;
-      color: var(--emerald-bright);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 5px 12px;
-      border-radius: var(--radius-sm);
-      transition: background 0.15s ease;
-    }
-
-    .btn-sample:hover {
-      background: var(--emerald-soft);
-    }
-
-    /* ==========================================================================
-       DASHBOARD BANCÁRIO BENTO
-       ========================================================================== */
-    .dashboard {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      margin-bottom: 28px;
-    }
-
-    /* Barra de Ações */
-    .action-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .action-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 42px;
-      padding: 0 18px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #059669, #047857);
-    }
-
-    .btn-outline {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background: var(--surface-hover);
-      border-color: var(--emerald-bright);
-    }
-
-    .btn-danger-ghost {
-      background: transparent;
-      color: var(--coral);
-      border-color: transparent;
-    }
-
-    .btn-danger-ghost:hover:not(:disabled) {
-      background: var(--coral-soft);
-      border-color: var(--coral-border);
-    }
-
-    /* Cartão do Banco Identificado */
-    .bank-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .bank-identity {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .bank-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #10b981, #047857);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
-    }
-
-    .bank-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.2;
-    }
-
-    .bank-meta {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-    }
-
-    .bank-chips {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bank-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    /* Grid Bento 4 KPIs */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .kpi-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      font-family: var(--font-mono);
-      font-size: clamp(18px, 2vw, 22px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .kpi-value.pos {
-      color: var(--emerald-bright);
-    }
-
-    .kpi-value.neg {
-      color: var(--coral);
-    }
-
-    /* Barra Visual de Fluxo de Caixa */
-    .cashflow-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .cashflow-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .cashflow-legend {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-    }
-
-    .legend-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .legend-dot.in { background: var(--emerald); }
-    .legend-dot.out { background: var(--coral); }
-
-    .cashflow-track {
-      width: 100%;
-      height: 10px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      overflow: hidden;
-      display: flex;
-      gap: 2px;
-    }
-
-    .cashflow-in {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      transition: width 0.35s ease;
-    }
-
-    .cashflow-out {
-      height: 100%;
-      background: linear-gradient(90deg, #f43f5e, #fb7185);
-      transition: width 0.35s ease;
-    }
-
-    /* Tabela e Barra de Filtros */
-    .table-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .table-toolbar {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      min-width: 220px;
-      max-width: 360px;
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 38px;
-      padding: 0 12px 0 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13.5px;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .filter-pills {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      gap: 3px;
-    }
-
-    .filter-btn {
-      height: 32px;
-      padding: 0 12px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .filter-btn:hover {
-      color: var(--text);
-    }
-
-    .filter-btn.active {
-      background: var(--emerald-soft);
-      color: var(--emerald-bright);
-    }
-
-    .filter-count {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      opacity: 0.85;
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-      max-height: 540px;
-      overflow-y: auto;
-    }
-
-    .tx-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-
-    .tx-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: var(--surface-2);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      text-align: left;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .tx-table tbody td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-      vertical-align: middle;
-    }
-
-    .tx-table tbody tr:last-child td {
-      border-bottom: 0;
-    }
-
-    .tx-table tbody tr:hover {
-      background: var(--surface-hover);
-    }
-
-    .tx-table th.num,
-    .tx-table td.num {
-      text-align: right;
-      white-space: nowrap;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .tx-val-pos {
-      color: var(--emerald-bright);
-      font-weight: 600;
-    }
-
-    .tx-val-neg {
-      color: var(--coral);
-      font-weight: 600;
-    }
-
-    .type-badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .type-badge.in {
-      background: var(--emerald-soft);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
-    }
-
-    .type-badge.out {
-      background: var(--coral-soft);
-      border-color: var(--coral-border);
-      color: var(--coral);
-    }
-
-    .empty-filter {
-      padding: 36px 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    /* ==========================================================================
-       BLOCO DE PRIVACIDADE & FAVORITOS
-       ========================================================================== */
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin: 12px 0 40px;
-    }
-
-    .info-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .info-card-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .info-card-head svg {
-      color: var(--emerald-bright);
-      flex-shrink: 0;
-    }
-
-    .info-card p {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.62;
-    }
-
-    .fav-tip {
-      font-size: 13px;
-      color: var(--emerald-bright);
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-    }
-
-    .share-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .btn-sm {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 13px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-sm:hover {
-      background: var(--surface-hover);
-      border-color: var(--emerald-bright);
-    }
-
-    .btn-sm-primary {
-      background: var(--emerald);
-      border-color: transparent;
-      color: #ffffff;
-    }
-
-    .btn-sm-primary:hover {
-      background: var(--emerald-hover);
-    }
-
-    /* ==========================================================================
-       RODAPÉ
-       ========================================================================== */
-    .site-footer {
-      margin-top: auto;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 20px 0;
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .footer-inner a {
-      color: var(--emerald-bright);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .footer-inner a:hover {
-      text-decoration: underline;
-    }
-
-    /* ==========================================================================
-       TOAST NOTIFICATIONS
-       ========================================================================== */
-    .toast-container {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      font-size: 13.5px;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
-      max-width: 360px;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .toast-icon {
-      color: var(--emerald-bright);
-      flex-shrink: 0;
-    }
-
-    .toast.error .toast-icon {
-      color: var(--coral);
-    }
-
-    /* ==========================================================================
-       RESPONSIVIDADE
-       ========================================================================== */
-    @media (max-width: 860px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .info-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .hero {
-        padding: 30px 0 22px;
-      }
-
-      .header-link span {
-        display: none;
-      }
-
-      .action-bar-left,
-      .action-bar .btn {
-        width: 100%;
-      }
-
-      .kpi-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .search-box {
-        max-width: none;
-      }
-
-      .filter-pills {
-        width: 100%;
-      }
-
-      .filter-btn {
-        flex: 1;
-        justify-content: center;
-      }
-
-      .toast-container {
-        left: 16px;
-        right: 16px;
-        bottom: 16px;
-      }
-
-      .toast {
-        max-width: none;
-      }
-    }
-
-    /* ==========================================================================
-       @media print — PDF LIMPO PRO CONTADOR
-       ========================================================================== */
-    @media print {
-      body {
-        background: #ffffff;
-        background-image: none;
-        color: #111111;
-      }
-
-      .site-header,
-      .hero,
-      .upload-card,
-      .action-bar,
-      .cashflow-card,
-      .table-toolbar,
-      .info-grid,
-      .site-footer,
-      .toast-container {
-        display: none;
-      }
-
-      .container {
-        max-width: none;
-        padding: 0;
-      }
-
-      .dashboard {
-        gap: 14px;
-        margin-bottom: 0;
-      }
-
-      .bank-card,
-      .kpi-card,
-      .table-card {
-        background: #ffffff;
-        border: 1px solid #d1d5db;
-        box-shadow: none;
-      }
-
-      .bank-avatar {
-        background: #059669;
-        color: #ffffff;
-        box-shadow: none;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .bank-title,
-      .kpi-value,
-      .tx-table tbody td {
-        color: #111111;
-      }
-
-      .bank-meta,
-      .bank-chip,
-      .kpi-label {
-        color: #4b5563;
-        background: #f9fafb;
-        border-color: #d1d5db;
-      }
-
-      .kpi-value.pos,
-      .tx-val-pos {
-        color: #047857;
-      }
-
-      .kpi-value.neg,
-      .tx-val-neg {
-        color: #be123c;
-      }
-
-      .kpi-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-      }
-
-      .table-scroll {
-        max-height: none;
-        overflow: visible;
-      }
-
-      .tx-table thead th {
-        position: static;
-        background: #f3f4f6;
-        color: #111111;
-        border-bottom: 1.5px solid #9ca3af;
-      }
-
-      .tx-table tbody td {
-        border-bottom: 1px solid #e5e7eb;
-        padding: 8px 10px;
-      }
-
-      .type-badge {
-        background: transparent;
-        border-color: #d1d5db;
-        color: #374151;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- CABEÇALHO FIXO -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#topo" class="brand" id="topo">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="3" y1="15" x2="21" y2="15"></line>
-            <line x1="9" y1="9" x2="9" y2="21"></line>
-          </svg>
-        </span>
-        <span class="brand-name">OFX &rarr; Excel</span>
-        <span class="brand-badge">100% Local</span>
-      </a>
-
-      <div class="header-actions">
-        <a href="https://klingersa.com.br/" target="_blank" rel="noopener" class="header-link">
-          <span>Outros projetos</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-        </a>
-
-        <button id="btnTema" class="icon-btn" type="button" title="Alternar modo escuro/claro" aria-label="Alternar modo escuro/claro">
-          <!-- Ícone Sol (exibido no modo escuro) -->
-          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <!-- Ícone Lua (exibido no modo claro) -->
-          <svg id="iconMoon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-pill">
-        <span class="hero-pill-dot" aria-hidden="true"></span>
-        <span>Extrato bancário • Privacidade total</span>
-      </div>
-      <h1>Extrato OFX virando <span class="accent">Excel</span>.</h1>
-      <p class="hero-sub">
-        Transforme o arquivo OFX do banco em uma planilha organizada com data, descrição, valor e saldo acumulado — pronta para conferir, somar e enviar ao contador.
-      </p>
-      <div class="trust-row">
-        <span class="trust-item">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          Processamento 100% no navegador
-        </span>
-        <span class="trust-item">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          Zero envio de dados
-        </span>
-        <span class="trust-item">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-          </svg>
-          Excel .xlsx nativo + PDF pro contador
-        </span>
-      </div>
-    </section>
-
-    <!-- DROPZONE DE UPLOAD -->
-    <section class="upload-card" aria-label="Importar arquivo OFX">
-      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Escolher ou arrastar arquivos OFX">
-        <div class="dropzone-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-        </div>
-        <div class="dropzone-title">Toque para escolher o extrato OFX ou arraste para cá</div>
-        <div class="dropzone-sub">Aceita múltiplos arquivos .ofx, .qfx e .txt simultaneamente</div>
-        <div class="sample-row">
-          <button type="button" id="btnExemplo" class="btn-sample">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-            Testar com extrato de exemplo
-          </button>
-        </div>
-      </div>
-      <input type="file" id="arq" accept=".ofx,.qfx,.txt" multiple hidden>
-    </section>
-
-    <!-- DASHBOARD BANCÁRIO BENTO -->
-    <section id="dashboard" class="dashboard hidden" aria-label="Resultados do extrato">
-      <!-- Barra de ações -->
-      <div class="action-bar">
-        <div class="action-bar-left">
-          <button type="button" id="btnExcel" class="btn btn-primary" disabled>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Baixar Excel (.xlsx)
-          </button>
-          <button type="button" id="btnPdf" class="btn btn-outline" disabled>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-            Gerar PDF pro contador
-          </button>
-        </div>
-
-        <button type="button" id="btnLimpar" class="btn btn-danger-ghost" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
-          Limpar tudo
-        </button>
-      </div>
-
-      <!-- Cartão do Banco -->
-      <div class="bank-card" id="bankCard">
-        <div class="bank-identity">
-          <div class="bank-avatar" id="bankAvatar">B</div>
-          <div>
-            <div class="bank-title" id="bankName">Extrato Bancário</div>
-            <div class="bank-meta" id="bankMeta">Identificado automaticamente pelo arquivo OFX</div>
-          </div>
-        </div>
-        <div class="bank-chips">
-          <span class="bank-chip mono tabular" id="chipPeriodo">—</span>
-          <span class="bank-chip" id="chipArquivos">0 arquivo(s)</span>
-        </div>
-      </div>
-
-      <!-- Grid Bento 4 KPIs -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">Lançamentos</span>
-          <span class="kpi-value tabular" id="kpiQtd">0</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Entrou</span>
-          <span class="kpi-value pos tabular" id="kpiEntrou">R$ 0,00</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Saiu</span>
-          <span class="kpi-value neg tabular" id="kpiSaiu">R$ 0,00</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Resultado do período</span>
-          <span class="kpi-value tabular" id="kpiResultado">R$ 0,00</span>
-        </div>
-      </div>
-
-      <!-- Barra Visual de Fluxo de Caixa -->
-      <div class="cashflow-card">
-        <div class="cashflow-head">
-          <span>Proporção do fluxo de caixa</span>
-          <div class="cashflow-legend mono tabular">
-            <span class="legend-item"><span class="legend-dot in"></span>Entradas <strong id="pctIn">0%</strong></span>
-            <span class="legend-item"><span class="legend-dot out"></span>Saídas <strong id="pctOut">0%</strong></span>
-          </div>
-        </div>
-        <div class="cashflow-track" aria-hidden="true">
-          <div class="cashflow-in" id="barIn" style="width: 50%"></div>
-          <div class="cashflow-out" id="barOut" style="width: 50%"></div>
-        </div>
-      </div>
-
-      <!-- Tabela + Filtros -->
-      <div class="table-card">
-        <div class="table-toolbar">
-          <div class="search-box">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" id="busca" class="search-input" placeholder="Buscar por descrição, Pix, boleto...">
-          </div>
-
-          <div class="filter-pills" role="group" aria-label="Filtrar lançamentos">
-            <button type="button" class="filter-btn active" data-filter="todos">
-              Todos <span class="filter-count" id="cntTodos">0</span>
-            </button>
-            <button type="button" class="filter-btn" data-filter="entradas">
-              Entradas <span class="filter-count" id="cntEntradas">0</span>
-            </button>
-            <button type="button" class="filter-btn" data-filter="saidas">
-              Saídas <span class="filter-count" id="cntSaidas">0</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="table-scroll">
-          <table class="tx-table">
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Descrição</th>
-                <th>Tipo</th>
-                <th class="num">Valor</th>
-                <th class="num">Saldo acumulado</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaCorpo"></tbody>
-          </table>
-          <div id="emptyFilter" class="empty-filter hidden">
-            Nenhum lançamento encontrado para este filtro.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PRIVACIDADE & FAVORITOS -->
-    <section class="info-grid" aria-label="Privacidade e compartilhamento">
-      <div class="info-card">
-        <div class="info-card-head">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            <polyline points="9 12 11 14 15 10"></polyline>
-          </svg>
-          <span>Privado de verdade</span>
-        </div>
-        <p>
-          Seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.
-        </p>
-      </div>
-
-      <div class="info-card">
-        <div class="info-card-head">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          <span>Gostou? Salva nos favoritos</span>
-        </div>
-        <p>
-          Quando o extrato do mês chegar, a ferramenta já vai estar te esperando. Se ajudar alguém no escritório ou na empresa, compartilhe.
-        </p>
-        <div id="favDica" class="fav-tip hidden"></div>
-        <div class="share-row">
-          <button type="button" id="btnFavorito" class="btn-sm btn-sm-primary">Adicionar aos favoritos</button>
-          <button type="button" id="btnCopiarLink" class="btn-sm">Copiar link</button>
-          <a id="shareWa" class="btn-sm" target="_blank" rel="noopener">WhatsApp</a>
-          <a id="shareFb" class="btn-sm" target="_blank" rel="noopener">Facebook</a>
-          <a id="shareX" class="btn-sm" target="_blank" rel="noopener">X</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- RODAPÉ -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Feito pelo Klinger · <a href="https://klingersa.com.br/" target="_blank" rel="noopener">klingersa.com.br</a></span>
-      <span>Conversor OFX para Excel · 100% no navegador</span>
-    </div>
-  </footer>
-
-  <!-- TOASTS -->
-  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
-
-  <script>
-    /* ==========================================================================
-       ESTADO GLOBAL & UTILITÁRIOS
-       ========================================================================== */
-    let transacoes = [];
-    let bancoNome = "";
-    let contaNumero = "";
-    let arquivosCarregados = new Set();
-    let filtroAtual = "todos";
-    let termoBusca = "";
-
-    const $ = id => document.getElementById(id);
-
-    const BANCOS_BR = {
-      "001": "Banco do Brasil",
-      "033": "Santander",
-      "104": "Caixa",
-      "237": "Bradesco",
-      "341": "Itaú",
-      "260": "Nubank",
-      "077": "Inter",
-      "336": "C6 Bank",
-      "756": "Sicoob",
-      "748": "Sicredi",
-      "422": "Safra",
-      "655": "Votorantim",
-      "212": "Original",
-      "290": "PagBank",
-      "380": "PicPay",
-      "403": "Cora",
-      "461": "Asaas"
-    };
-
-    const escHtml = s => String(s == null ? "" : s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-
-    const moeda = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-    function campo(bloco, tag) {
-      const m = bloco.match(new RegExp("<" + tag + ">([^<\\r\\n]*)", "i"));
-      return m ? m[1].trim() : "";
-    }
-
-    function dataBR(s) {
-      const m = (s || "").match(/(\d{4})(\d{2})(\d{2})/);
-      return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
-    }
-
-    function chaveOrdenacaoData(d) {
-      return d ? d.split("/").reverse().join("") : "";
-    }
-
-    /* Toast Notifications */
-    function showToast(msg, isError = false) {
-      const container = $("toastContainer");
-      const toast = document.createElement("div");
-      toast.className = "toast" + (isError ? " error" : "");
-      const icon = isError
-        ? '<svg class="toast-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
-        : '<svg class="toast-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
-      toast.innerHTML = icon + "<span>" + escHtml(msg) + "</span>";
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => toast.classList.add("show"));
-      setTimeout(() => {
-        toast.classList.remove("show");
-        setTimeout(() => toast.remove(), 220);
-      }, 3200);
-    }
-
-    /* Cópia segura para área de transferência */
-    async function copiarTexto(texto) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(texto);
-          return true;
-        } catch (e) {}
-      }
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = texto;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    /* ==========================================================================
-       ALTERNÂNCIA DE TEMA (DARK EMERALD PADRÃO <-> LIGHT BANCÁRIO)
-       ========================================================================== */
-    (function () {
-      const html = document.documentElement;
-      const btn = $("btnTema");
-      const iconSun = $("iconSun");
-      const iconMoon = $("iconMoon");
-
-      function aplicar(tema) {
-        const isDark = tema !== "light";
-        html.setAttribute("data-theme", isDark ? "dark" : "light");
-        iconSun.classList.toggle("hidden", !isDark);
-        iconMoon.classList.toggle("hidden", isDark);
-        try { localStorage.setItem("ofx-excel-theme", isDark ? "dark" : "light"); } catch (e) {}
-      }
-
-      let salvo = "dark";
-      try { salvo = localStorage.getItem("ofx-excel-theme") || "dark"; } catch (e) {}
-      aplicar(salvo);
-
-      btn.addEventListener("click", () => {
-        aplicar(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
-      });
-    })();
-
-    /* ==========================================================================
-       LEITURA INTELIGENTE DE CODIFICAÇÃO (UTF-8 -> ISO-8859-1 FALLBACK)
-       ========================================================================== */
-    async function lerTextoArquivo(file) {
-      const buffer = await file.arrayBuffer();
-      const utf8 = new TextDecoder("utf-8").decode(buffer);
-      if (utf8.includes("\uFFFD")) {
-        return new TextDecoder("windows-1252").decode(buffer);
-      }
-      return utf8;
-    }
-
-    /* ==========================================================================
-       PARSER OFX
-       ========================================================================== */
-    function processarTextoOfx(txt, nomeArquivo) {
-      const blocos = txt.split(/<STMTTRN>/i).slice(1);
-      if (!blocos.length) return 0;
-
-      const org = (txt.match(/<ORG>([^<\r\n]*)/i) || [])[1];
-      const bankid = (txt.match(/<BANKID>([^<\r\n]*)/i) || [])[1];
-      const acctid = (txt.match(/<ACCTID>([^<\r\n]*)/i) || [])[1];
-
-      const bankIdNorm = (bankid || "").trim().padStart(3, "0");
-      const detectado = (org && org.trim()) || BANCOS_BR[bankIdNorm] || (bankid ? "Banco código " + bankid.trim() : "");
-      if (detectado) bancoNome = detectado;
-      if (acctid && acctid.trim()) contaNumero = acctid.trim();
-
-      let adicionados = 0;
-      for (const b of blocos) {
-        const valor = parseFloat((campo(b, "TRNAMT") || "0").replace(",", "."));
-        transacoes.push({
-          data: dataBR(campo(b, "DTPOSTED")),
-          tipo: campo(b, "TRNTYPE"),
-          descricao: campo(b, "MEMO") || campo(b, "NAME") || "(sem descrição)",
-          valor: isNaN(valor) ? 0 : valor,
-          arquivo: nomeArquivo
-        });
-        adicionados++;
-      }
-
-      if (adicionados > 0) {
-        arquivosCarregados.add(nomeArquivo);
-      }
-      return adicionados;
-    }
-
-    async function lerArquivos(files) {
-      if (!files || !files.length) return;
-      let totalNovos = 0;
-      let erros = 0;
-
-      for (const f of files) {
-        try {
-          const txt = await lerTextoArquivo(f);
-          const qtd = processarTextoOfx(txt, f.name);
-          if (qtd > 0) totalNovos += qtd;
-          else erros++;
-        } catch (e) {
-          erros++;
-        }
-      }
-
-      if (totalNovos > 0) {
-        ordenarEAtualizar();
-        showToast(totalNovos + " lançamento(s) carregado(s) com sucesso");
-      } else {
-        showToast("Nenhum lançamento OFX válido encontrado nos arquivos", true);
-      }
-      $("arq").value = "";
-    }
-
-    function carregarExemplo() {
-      const ofxExemplo = `OFXHEADER:100
-DATA:OFXSGML
-VERSION:102
-SECURITY:NONE
-ENCODING:UTF-8
-<OFX>
-  <SIGNONMSGSRSV1>
-    <SONRS>
-      <FI>
-        <ORG>Itaú Empresas</ORG>
-        <FID>341</FID>
-      </FI>
-    </SONRS>
-  </SIGNONMSGSRSV1>
-  <BANKMSGSRSV1>
-    <STMTTRNRS>
-      <STMTRS>
-        <BANKACCTFROM>
-          <BANKID>341</BANKID>
-          <ACCTID>0482-9 / 19482-3</ACCTID>
-        </BANKACCTFROM>
-        <BANKTRANLIST>
-          <STMTTRN>
-            <TRNTYPE>CREDIT</TRNTYPE>
-            <DTPOSTED>20261201090000</DTPOSTED>
-            <TRNAMT>12450.00</TRNAMT>
-            <MEMO>PIX RECEBIDO - CLIENTE HORIZONTE LTDA</MEMO>
-          </STMTTRN>
-          <STMTTRN>
-            <TRNTYPE>DEBIT</TRNTYPE>
-            <DTPOSTED>20261202141500</DTPOSTED>
-            <TRNAMT>-1890.50</TRNAMT>
-            <MEMO>PAGTO BOLETO - FORNECEDOR DISTRIBUIDORA SUL</MEMO>
-          </STMTTRN>
-          <STMTTRN>
-            <TRNTYPE>CREDIT</TRNTYPE>
-            <DTPOSTED>20261204112000</DTPOSTED>
-            <TRNAMT>4820.00</TRNAMT>
-            <MEMO>LIQUIDACAO VENDAS CARTAO CREDITO</MEMO>
-          </STMTTRN>
-          <STMTTRN>
-            <TRNTYPE>DEBIT</TRNTYPE>
-            <DTPOSTED>20261205164000</DTPOSTED>
-            <TRNAMT>-3420.00</TRNAMT>
-            <MEMO>PIX ENVIADO - ALUGUEL SALA COMERCIAL</MEMO>
-          </STMTTRN>
-          <STMTTRN>
-            <TRNTYPE>FEE</TRNTYPE>
-            <DTPOSTED>20261208080000</DTPOSTED>
-            <TRNAMT>-59.90</TRNAMT>
-            <MEMO>TARIFA MENSALIDADE CONTA EMPRESARIAL</MEMO>
-          </STMTTRN>
-          <STMTTRN>
-            <TRNTYPE>CREDIT</TRNTYPE>
-            <DTPOSTED>20261210153000</DTPOSTED>
-            <TRNAMT>6350.00</TRNAMT>
-            <MEMO>PIX RECEBIDO - CONSULTORIA MENSAL ALVORADA</MEMO>
-          </STMTTRN>
-          <STMTTRN>
-            <TRNTYPE>DEBIT</TRNTYPE>
-            <DTPOSTED>20261212101000</DTPOSTED>
-            <TRNAMT>-1245.80</TRNAMT>
-            <MEMO>PAGTO GUIA DAS SIMPLES NACIONAL</MEMO>
-          </STMTTRN>
-        </BANKTRANLIST>
-      </STMTRS>
-    </STMTTRNRS>
-  </BANKMSGSRSV1>
-</OFX>`;
-
-      processarTextoOfx(ofxExemplo, "extrato-exemplo-dez2026.ofx");
-      ordenarEAtualizar();
-      showToast("Extrato de exemplo carregado");
-    }
-
-    function ordenarEAtualizar() {
-      transacoes.sort((a, b) => chaveOrdenacaoData(a.data).localeCompare(chaveOrdenacaoData(b.data)));
-
-      let saldo = 0;
-      for (const t of transacoes) {
-        saldo += t.valor;
-        t.saldoAcumulado = Math.round(saldo * 100) / 100;
-      }
-      render();
-    }
-
-    /* ==========================================================================
-       RENDERIZAÇÃO DO DASHBOARD & TABELA FILTRADA
-       ========================================================================== */
-    function render() {
-      const tem = transacoes.length > 0;
-      $("dashboard").classList.toggle("hidden", !tem);
-      $("btnExcel").disabled = !tem;
-      $("btnPdf").disabled = !tem;
-      $("btnLimpar").disabled = !tem;
-
-      if (!tem) return;
-
-      // Cartão do banco
-      const nome = bancoNome || "Extrato Bancário";
-      $("bankAvatar").textContent = nome.trim()[0].toUpperCase();
-      $("bankName").textContent = nome;
-      $("bankMeta").textContent = contaNumero
-        ? "Conta " + contaNumero + " · identificado pelo arquivo OFX"
-        : "Extrato identificado automaticamente pelo arquivo OFX";
-
-      const datasValidas = transacoes.map(t => t.data).filter(Boolean);
-      $("chipPeriodo").textContent = datasValidas.length
-        ? datasValidas[0] + " — " + datasValidas[datasValidas.length - 1]
-        : "Período não informado";
-      $("chipArquivos").textContent = arquivosCarregados.size + (arquivosCarregados.size === 1 ? " arquivo" : " arquivos");
-
-      // KPIs
-      const entradas = transacoes.filter(t => t.valor > 0).reduce((s, t) => s + t.valor, 0);
-      const saidas = transacoes.filter(t => t.valor < 0).reduce((s, t) => s + t.valor, 0);
-      const resultado = entradas + saidas;
-
-      $("kpiQtd").textContent = transacoes.length;
-      $("kpiEntrou").textContent = moeda(entradas);
-      $("kpiSaiu").textContent = moeda(saidas);
-
-      const resEl = $("kpiResultado");
-      resEl.textContent = moeda(resultado);
-      resEl.classList.remove("pos", "neg");
-      if (resultado > 0) resEl.classList.add("pos");
-      else if (resultado < 0) resEl.classList.add("neg");
-
-      // Barra de fluxo de caixa
-      const absSaidas = Math.abs(saidas);
-      const totalMov = entradas + absSaidas;
-      const pctIn = totalMov > 0 ? Math.round((entradas / totalMov) * 100) : 0;
-      const pctOut = totalMov > 0 ? 100 - pctIn : 0;
-
-      $("pctIn").textContent = pctIn + "%";
-      $("pctOut").textContent = pctOut + "%";
-      $("barIn").style.width = pctIn + "%";
-      $("barOut").style.width = pctOut + "%";
-
-      // Contadores dos filtros
-      $("cntTodos").textContent = transacoes.length;
-      $("cntEntradas").textContent = transacoes.filter(t => t.valor > 0).length;
-      $("cntSaidas").textContent = transacoes.filter(t => t.valor < 0).length;
-
-      renderTabela();
-    }
-
-    function renderTabela() {
-      const termo = termoBusca.trim().toLowerCase();
-      const filtradas = transacoes.filter(t => {
-        if (filtroAtual === "entradas" && t.valor <= 0) return false;
-        if (filtroAtual === "saidas" && t.valor >= 0) return false;
-        if (termo && !t.descricao.toLowerCase().includes(termo) && !t.data.includes(termo)) return false;
-        return true;
-      });
-
-      const tbody = $("tabelaCorpo");
-      const empty = $("emptyFilter");
-
-      if (!filtradas.length) {
-        tbody.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      tbody.innerHTML = filtradas.map(t => {
-        const isPos = t.valor >= 0;
-        const tipoLabel = t.tipo || (isPos ? "CRÉDITO" : "DÉBITO");
-        return `
-          <tr>
-            <td class="mono tabular">${escHtml(t.data || "—")}</td>
-            <td>${escHtml(t.descricao)}</td>
-            <td><span class="type-badge ${isPos ? "in" : "out"}">${escHtml(tipoLabel)}</span></td>
-            <td class="num ${isPos ? "tx-val-pos" : "tx-val-neg"}">${moeda(t.valor)}</td>
-            <td class="num">${moeda(t.saldoAcumulado)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    /* ==========================================================================
-       GERADOR NATIVO DE EXCEL (.xlsx) — SEM BIBLIOTECAS EXTERNAS
-       ========================================================================== */
-    function gerarXlsx(linhas, nomeArquivo) {
-      const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      const colLetra = n => {
-        let s = "";
-        n++;
-        while (n > 0) {
-          const m = (n - 1) % 26;
-          s = String.fromCharCode(65 + m) + s;
-          n = Math.floor((n - 1) / 26);
-        }
-        return s;
-      };
-
-      let sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
-      linhas.forEach((linha, i) => {
-        sheet += '<row r="' + (i + 1) + '">';
-        linha.forEach((v, j) => {
-          const ref = colLetra(j) + (i + 1);
-          if (typeof v === "number" && isFinite(v)) {
-            sheet += '<c r="' + ref + '"><v>' + v + "</v></c>";
-          } else {
-            sheet += '<c r="' + ref + '" t="inlineStr"><is><t>' + esc(v == null ? "" : v) + "</t></is></c>";
-          }
-        });
-        sheet += "</row>";
-      });
-      sheet += "</sheetData></worksheet>";
-
-      const arquivos = {
-        "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
-        "_rels/.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-        "xl/workbook.xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Planilha" sheetId="1" r:id="rId1"/></sheets></workbook>',
-        "xl/_rels/workbook.xml.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
-        "xl/worksheets/sheet1.xml": sheet
-      };
-
-      const enc = new TextEncoder();
-      const tabelaCrc = [];
-      for (let n = 0; n < 256; n++) {
-        let c = n;
-        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
-        tabelaCrc[n] = c >>> 0;
-      }
-      const crc32 = bytes => {
-        let c = 0xFFFFFFFF;
-        for (const b of bytes) c = tabelaCrc[(c ^ b) & 0xFF] ^ (c >>> 8);
-        return (c ^ 0xFFFFFFFF) >>> 0;
-      };
-
-      const partes = [], central = [];
-      let offset = 0;
-      for (const [nome, conteudo] of Object.entries(arquivos)) {
-        const nomeB = enc.encode(nome), dados = enc.encode(conteudo), crc = crc32(dados);
-        const local = new DataView(new ArrayBuffer(30));
-        local.setUint32(0, 0x04034b50, true);
-        local.setUint16(4, 20, true);
-        local.setUint16(8, 0, true);
-        local.setUint32(14, crc, true);
-        local.setUint32(18, dados.length, true);
-        local.setUint32(22, dados.length, true);
-        local.setUint16(26, nomeB.length, true);
-        partes.push(new Uint8Array(local.buffer), nomeB, dados);
-
-        const cen = new DataView(new ArrayBuffer(46));
-        cen.setUint32(0, 0x02014b50, true);
-        cen.setUint16(4, 20, true);
-        cen.setUint16(6, 20, true);
-        cen.setUint32(16, crc, true);
-        cen.setUint32(20, dados.length, true);
-        cen.setUint32(24, dados.length, true);
-        cen.setUint16(28, nomeB.length, true);
-        cen.setUint32(42, offset, true);
-        central.push(new Uint8Array(cen.buffer), nomeB);
-        offset += 30 + nomeB.length + dados.length;
-      }
-
-      let tamCentral = 0;
-      central.forEach(p => { tamCentral += p.length; });
-
-      const fim = new DataView(new ArrayBuffer(22));
-      fim.setUint32(0, 0x06054b50, true);
-      const qtd = Object.keys(arquivos).length;
-      fim.setUint16(8, qtd, true);
-      fim.setUint16(10, qtd, true);
-      fim.setUint32(12, tamCentral, true);
-      fim.setUint32(16, offset, true);
-
-      const blob = new Blob([...partes, ...central, new Uint8Array(fim.buffer)], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = nomeArquivo;
-      a.click();
-    }
-
-    /* ==========================================================================
-       EVENTOS DA INTERFACE
-       ========================================================================== */
-    const dropzone = $("dropzone");
-    const arq = $("arq");
-
-    dropzone.addEventListener("click", e => {
-      if (e.target.closest("#btnExemplo")) return;
-      arq.click();
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de Extrato OFX para Excel — Klinger</title>
+<meta name="description" content="Converta o extrato OFX do banco para Excel direto no navegador. Grátis, privado, sem enviar nada e sem anúncio.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07130c;color:#e8f5ec}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4ade80}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:10px 0}
+h1 em{color:#4ade80;font-style:normal}
+.lede{color:#b7d8c2;font-size:17px;line-height:1.55}
+.drop{border:2px dashed rgba(74,222,128,.55);border-radius:20px;padding:38px 20px;text-align:center;background:rgba(22,163,74,.08);cursor:pointer;margin:26px 0}
+.drop:hover{background:rgba(22,163,74,.15)}
+.drop b{font-size:19px}.drop p{color:#b7d8c2;margin:8px 0 0}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:999px;padding:14px 24px;font-size:16px;font-weight:700;cursor:pointer}
+.main{background:#16a34a;color:#fff}.sec{background:#123322;color:#e8f5ec;border:1px solid rgba(74,222,128,.4)}
+button:disabled{opacity:.4;cursor:default}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.card{background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.3);border-radius:16px;padding:16px}
+.card b{font-size:24px;display:block}.card span{color:#b7d8c2;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#0a1f13;border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(74,222,128,.15)}
+th{color:#4ade80;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pos{color:#4ade80}.neg{color:#fda4af}
+.priv{background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:16px 18px;line-height:1.55;color:#d6efdf}
+footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}button{flex:1}}
+
+@media print{
+ body{background:#fff;color:#111}
+ .drop,.btns,footer,.mono,h1,.lede,.favorito,a[href="https://klingersa.com.br/"]{display:none!important}
+ h1{color:#111}h1 em{color:#16a34a}.lede{color:#333}
+ .card{background:#f0fdf4;border-color:#16a34a}.card span{color:#555}
+ table{background:#fff}th{color:#16a34a}th,td{border-bottom:1px solid #ddd;color:#111}
+ .pos{color:#16a34a}.neg{color:#dc2626}
+ .priv{background:#f0fdf4;color:#14532d;border-color:#16a34a}
+}
+
+/* respiro: nada grudado, tudo espaçoso */
+.wrap{max-width:980px!important;padding:56px 28px 110px!important}
+h1{margin:18px 0 22px!important}
+.lede{line-height:1.75!important;margin-bottom:8px}
+.drop{padding:56px 28px!important;margin:40px 0!important}
+.btns{gap:16px!important;margin:26px 0!important}
+.resumo{gap:18px!important;margin:30px 0!important}
+.card{padding:22px!important}
+table th,table td{padding:16px 18px!important}
+.priv{padding:24px 26px!important;line-height:1.75!important;margin-top:30px}
+.favorito{margin:30px 0!important;padding:26px!important}
+footer{margin-top:48px!important}
+
+/* celular sem quebrar: nada passa por cima de nada */
+@media(max-width:640px){
+  html,body{overflow-x:hidden}
+  .wrap{padding:84px 18px 90px!important}
+  h1{font-size:34px!important;line-height:1.12!important}
+  table{display:block;overflow-x:auto}
+}
+
+/* compartilhar alinhadinho à direita, sem torto */
+#compartilhar{justify-content:flex-end!important;margin:14px 0 10px!important}
+
+/* linha final retinha: feito pelo Klinger e copiar na mesma linha */
+#linhaFinal{display:flex!important;justify-content:space-between!important;align-items:center!important;flex-wrap:nowrap!important;gap:14px!important}
+#linhaFinal footer{flex:0 1 auto!important;white-space:nowrap}
+#linhaFinal #compartilhar{flex:0 0 auto!important;margin:0!important}
+@media(max-width:640px){#linhaFinal{flex-wrap:wrap!important}}
+
+/* copiar link desce pra linha do feito pelo Klinger */
+#compartilhar{transform:translateY(34px)}
+</style><meta property="og:title" content="Conversor de Extrato OFX para Excel">
+<meta property="og:description" content="O extrato do banco virando planilha: entrou, saiu, saldo e PDF limpo pro contador. Sem enviar nada.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klinger230.github.io/conversor-ofx-excel/">
+<meta property="og:image" content="https://klinger230.github.io/conversor-ofx-excel/capa.png">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><div class="wrap">
+<span class="mono">Ferramenta empresarial · verde de Excel</span>
+<h1>Extrato OFX<br>virando <em>Excel</em>.</h1>
+<p class="lede">O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.</p>
+<div class="drop" id="drop"><b>Toque para escolher o extrato OFX</b><p>ou arraste o arquivo pra cá · pode ser mais de um</p></div>
+<input type="file" id="arq" accept=".ofx,.qfx,.txt" multiple hidden>
+<div class="btns">
+<button class="main" id="btnExcel" disabled>Baixar Excel</button>
+<button class="sec" id="btnPdf" disabled>Gerar PDF</button>
+<button class="sec" id="btnLimpar" disabled>Limpar</button>
+</div>
+<div id="saida"></div>
+<div class="priv"><b>Privado de verdade:</b> seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.</div>
+
+<div class="favorito" style="margin:22px 0;padding:18px;border:1px solid rgba(74,222,128,.4);border-radius:18px;background:rgba(22,163,74,.08);display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<div style="flex:1;min-width:220px"><b>Gostou? Salva nos favoritos ⭐</b><div style="opacity:.85;margin-top:4px;line-height:1.5">Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.</div></div>
+<p id="favDica" style="display:none;width:100%;margin:4px 0 0;line-height:1.55"></p>
+<button id="btnFavorito" style="border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff">Adicionar aos favoritos</button>
+
+<button type="button" id="shareWa2" style="display:inline-flex;align-items:center;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;border:1px solid rgba(74,222,128,.5);color:inherit;background:transparent;cursor:pointer">Compartilhar no WhatsApp</button>
+</div>
+<script>
+// Excel de verdade (.xlsx) gerado no navegador, sem biblioteca
+function gerarXlsx(linhas, nomeArquivo){
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colLetra=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+  let sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  linhas.forEach((linha,i)=>{
+    sheet+='<row r="'+(i+1)+'">';
+    linha.forEach((v,j)=>{
+      const ref=colLetra(j)+(i+1);
+      if(typeof v==='number'&&isFinite(v)) sheet+='<c r="'+ref+'"><v>'+v+'</v></c>';
+      else sheet+='<c r="'+ref+'" t="inlineStr"><is><t>'+esc(v==null?'':v)+'</t></is></c>';
     });
+    sheet+='</row>';
+  });
+  sheet+='</sheetData></worksheet>';
+  const arquivos={
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Planilha" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml':sheet
+  };
+  const enc=new TextEncoder();
+  const tabelaCrc=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tabelaCrc[n]=c>>>0}
+  const crc32=bytes=>{let c=0xFFFFFFFF;for(const b of bytes)c=tabelaCrc[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const partes=[],central=[];let offset=0;
+  for(const [nome,conteudo] of Object.entries(arquivos)){
+    const nomeB=enc.encode(nome),dados=enc.encode(conteudo),crc=crc32(dados);
+    const local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(8,0,true);
+    local.setUint32(14,crc,true);local.setUint32(18,dados.length,true);local.setUint32(22,dados.length,true);
+    local.setUint16(26,nomeB.length,true);
+    partes.push(new Uint8Array(local.buffer),nomeB,dados);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,dados.length,true);cen.setUint32(24,dados.length,true);
+    cen.setUint16(28,nomeB.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),nomeB);
+    offset+=30+nomeB.length+dados.length;
+  }
+  let tamCentral=0;central.forEach(p=>tamCentral+=p.length);
+  const fim=new DataView(new ArrayBuffer(22));
+  fim.setUint32(0,0x06054b50,true);
+  const qtd=Object.keys(arquivos).length;
+  fim.setUint16(8,qtd,true);fim.setUint16(10,qtd,true);
+  fim.setUint32(12,tamCentral,true);fim.setUint32(16,offset,true);
+  const blob=new Blob([...partes,...central,new Uint8Array(fim.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nomeArquivo;a.click();
+}
 
-    dropzone.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        if (e.target.closest("#btnExemplo")) return;
-        e.preventDefault();
-        arq.click();
-      }
-    });
+document.getElementById('btnFavorito').addEventListener('click',function(){
+  var isMac=/Mac/i.test(navigator.platform);
+  var d=document.getElementById('favDica');
+  d.textContent='Pra favoritar: aperte '+(isMac?'Command + D':'Ctrl + D')+' ou toque na estrela da barra de endereço. Pronto, a gente fica guardadinho aqui pra você.';
+  d.style.display='block';
+});
+</script>
+<footer>Feito pelo Klinger · <a href="https://klingersa.com.br/" style="color:#4ade80">klingersa.com.br</a></footer>
+</div>
+<a href="https://klingersa.com.br/" target="_blank" rel="noopener" style="position:fixed;right:16px;bottom:16px;z-index:9999;background:#ff4b1f;color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)">🏠 Confira outros projetos</a>
+<script>
+let transacoes=[];
+const drop=document.getElementById('drop'),arq=document.getElementById('arq');
+drop.onclick=()=>arq.click();
+drop.ondragover=e=>{e.preventDefault()};
+drop.ondrop=e=>{e.preventDefault();ler(e.dataTransfer.files)};
+arq.onchange=()=>ler(arq.files);
+function campo(bloco,tag){const m=bloco.match(new RegExp('<'+tag+'>([^<\\r\\n]*)','i'));return m?m[1].trim():''}
+function dataBR(s){const m=(s||'').match(/(\d{4})(\d{2})(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+function moeda(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+async function ler(files){
+  for(const f of files){
+    const txt=await f.text();
+    const blocos=txt.split(/<STMTTRN>/i).slice(1);
+    const org=(txt.match(/<ORG>([^<\r\n]*)/i)||[])[1];
+    const bankid=(txt.match(/<BANKID>([^<\r\n]*)/i)||[])[1];
+    const bancos={'001':'Banco do Brasil','033':'Santander','104':'Caixa','237':'Bradesco','341':'Itaú','260':'Nubank','077':'Inter','336':'C6 Bank','756':'Sicoob','748':'Sicredi','422':'Safra','655':'Votorantim','212':'Original','290':'PagBank','380':'PicPay','403':'Cora','461':'Asaas'};
+    window._banco=(org&&org.trim())||bancos[(bankid||'').trim().padStart(3,'0')]||(bankid?'Banco código '+bankid.trim():'');
+    for(const b of blocos){
+      const valor=parseFloat((campo(b,'TRNAMT')||'0').replace(',','.'));
+      transacoes.push({data:dataBR(campo(b,'DTPOSTED')),tipo:campo(b,'TRNTYPE'),
+        descricao:campo(b,'MEMO')||campo(b,'NAME')||'(sem descrição)',
+        valor:isNaN(valor)?0:valor,arquivo:f.name});
+    }
+  }
+  transacoes.sort((a,b)=>a.data.split('/').reverse().join('').localeCompare(b.data.split('/').reverse().join('')));
+  mostrar();
+}
+function mostrar(){
+  const entradas=transacoes.filter(t=>t.valor>0).reduce((s,t)=>s+t.valor,0);
+  const saidas=transacoes.filter(t=>t.valor<0).reduce((s,t)=>s+t.valor,0);
+  let saldo=0;
+  const linhas=transacoes.map(t=>{saldo+=t.valor;
+    return '<tr><td>'+t.data+'</td><td>'+t.descricao+'</td><td class="'+(t.valor>=0?'pos':'neg')+'">'+moeda(t.valor)+'</td><td>'+moeda(saldo)+'</td></tr>'}).join('');
+  const banco=window._banco||'';
+  const cab=banco?'<div style="display:flex;align-items:center;gap:14px;margin:6px 0 16px"><div style="width:52px;height:52px;border-radius:14px;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px">'+banco.trim()[0].toUpperCase()+'</div><div><b style="font-size:19px">'+banco+'</b><div style="opacity:.75;font-size:13px">extrato identificado pelo arquivo OFX</div></div></div>':'';
+  document.getElementById('saida').innerHTML=cab+
+   '<div class="resumo"><div class="card"><b>'+transacoes.length+'</b><span>lançamentos</span></div>'+
+   '<div class="card"><b class="pos">'+moeda(entradas)+'</b><span>entrou</span></div>'+
+   '<div class="card"><b class="neg">'+moeda(saidas)+'</b><span>saiu</span></div>'+
+   '<div class="card"><b>'+moeda(entradas+saidas)+'</b><span>resultado do período</span></div></div>'+
+   '<table><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Saldo acumulado</th></tr>'+linhas+'</table>';
+  ['btnExcel','btnPdf','btnLimpar'].forEach(id=>document.getElementById(id).disabled=!transacoes.length);
+}
+document.getElementById('btnExcel').onclick=()=>{
+  let saldo=0;
+  const linhas=[['Data','Descrição','Tipo','Valor','Saldo acumulado','Arquivo']];
+  for(const t of transacoes){saldo+=t.valor;linhas.push([t.data,t.descricao,t.tipo,t.valor,Math.round(saldo*100)/100,t.arquivo])}
+  gerarXlsx(linhas,'extrato.xlsx');
+};
+document.getElementById('btnPdf').onclick=()=>window.print();
+document.getElementById('btnLimpar').onclick=()=>{transacoes=[];const banco=window._banco||'';
+  const cab=banco?'<div style="display:flex;align-items:center;gap:14px;margin:6px 0 16px"><div style="width:52px;height:52px;border-radius:14px;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px">'+banco.trim()[0].toUpperCase()+'</div><div><b style="font-size:19px">'+banco+'</b><div style="opacity:.75;font-size:13px">extrato identificado pelo arquivo OFX</div></div></div>':'';
+  document.getElementById('saida').innerHTML=cab+'';mostrar()};
+</script><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* família empresarial: Clássico (casa grafite) x Moderno (terminal de contador) */
+body{font-family:Archivo,system-ui,sans-serif!important;background:#101014!important;color:#f4f4f2!important;transition:background .5s,color .5s}
+h1{font-stretch:118%;letter-spacing:-.02em}
+.mono{font-family:'JetBrains Mono',monospace!important;color:#4ade80!important}
+#temaBtn{position:fixed;left:16px;bottom:16px;z-index:9999;border:1px solid rgba(74,222,128,.55);background:#17171d;color:#f4f4f2;border-radius:999px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+body.moderno{background:#050807!important;color:#c8f7d4!important;font-family:'JetBrains Mono',monospace!important}
+body.moderno h1,body.moderno h2,body.moderno h3{font-family:'JetBrains Mono',monospace!important;font-stretch:100%}
+body.moderno .drop{border-radius:6px!important;border-color:#2f7a4a!important}
+body.moderno button,body.moderno .btn{border-radius:6px!important}
+body.moderno .card,body.moderno table{border-radius:6px!important}
+@media print{#temaBtn{display:none!important}}
+</style>
+<button id="temaBtn" type="button">◐ Moderno</button>
+<script>
+(function(){
+  var btn=document.getElementById('temaBtn');
+  function aplicar(moderno){
+    document.body.classList.toggle('moderno',moderno);
+    btn.textContent=moderno?'◐ Clássico':'◐ Moderno';
+    try{localStorage.setItem('tema-empresarial',moderno?'moderno':'classico')}catch(e){}
+  }
+  var salvo='classico';
+  try{salvo=localStorage.getItem('tema-empresarial')||'classico'}catch(e){}
+  aplicar(salvo==='moderno');
+  btn.addEventListener('click',function(){aplicar(!document.body.classList.contains('moderno'))});
+})();
+</script>
+<style>
+#temaBtn{left:16px!important;top:16px!important;bottom:auto!important}
+#estilosOfx{position:fixed;right:16px;top:16px;z-index:9998;display:flex;flex-direction:column;gap:6px;background:rgba(10,10,14,.72);padding:10px 12px;border-radius:16px;backdrop-filter:blur(8px)}
+#estilosOfx .rot{font:600 11px/1 monospace;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1}
+#estilosOfx .fileira{display:flex;gap:8px}
+#estilosOfx button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer;padding:0}
+body.ofx2{background:#fbfbf7!important;color:#191410!important}
+body.ofx2 h1,body.ofx2 h2,body.ofx2 p,body.ofx2 div,body.ofx2 span,body.ofx2 td{color:#191410!important}
+body.ofx2 b,body.ofx2 strong{color:#14532d!important}
+body.ofx3{background:#2a0f16!important;color:#fbeef1!important}
+body.ofx4{background:#0b1e2d!important;color:#e8f2fa!important}
+@media(max-width:640px){#estilosOfx{right:10px;top:10px;padding:7px 8px}#estilosOfx button{width:20px;height:20px}#temaBtn{left:10px!important;top:10px!important;padding:7px 10px!important;font-size:12px!important}}
+@media print{#estilosOfx{display:none!important}}
+</style>
+<div id="estilosOfx"><div class="rot">Estilo</div><div class="fileira">
+<button type="button" data-est="1" style="background:#16a34a" aria-label="Verde extrato"></button>
+<button type="button" data-est="2" style="background:#fbfbf7" aria-label="Branco de papel"></button>
+<button type="button" data-est="3" style="background:#7f1d2d" aria-label="Vinho"></button>
+<button type="button" data-est="4" style="background:#155e75" aria-label="Azul petróleo"></button>
+</div></div>
+<script>
+(function(){
+  function aplicar(n){document.body.classList.remove('ofx2','ofx3','ofx4');if(n>1)document.body.classList.add('ofx'+n);try{localStorage.setItem('estilo-ofx',String(n))}catch(e){}}
+  var salvo=1;try{salvo=parseInt(localStorage.getItem('estilo-ofx')||'1')}catch(e){}
+  aplicar(salvo);
+  document.querySelectorAll('#estilosOfx button').forEach(function(b){b.addEventListener('click',function(){aplicar(parseInt(b.dataset.est))})});
+})();
+</script>
+<style>
+#compartilhar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 8px}
+#compartilhar a,#compartilhar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:11px 18px;font-weight:750;font-size:14px;cursor:pointer;text-decoration:none}
+@media print{#compartilhar{display:none!important}}
+</style>
+<div id="compartilhar">
+<button type="button" id="btnCopiarLink">🔗 Copiar link</button>
+<button type="button" id="shareWa">WhatsApp</button>
+<button type="button" id="shareFb">Facebook</button>
+<button type="button" id="shareX">X</button>
+</div>
+<script>
+(function(){
+  var url=location.href.split('#')[0],titulo=document.title;
+  document.getElementById('shareWa').href='https://wa.me/?text='+encodeURIComponent(titulo+' '+url);
+  document.getElementById('shareFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);
+  document.getElementById('shareX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(titulo)+'&url='+encodeURIComponent(url);
+  var btn=document.getElementById('btnCopiarLink');
+  btn.addEventListener('click',function(){
+    function ok(){btn.textContent='✓ Link copiado';setTimeout(function(){btn.textContent='🔗 Copiar link'},2200)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok)}
+    else{var i=document.createElement('input');i.value=url;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();ok()}
+  });
+  var rodape=document.querySelector('footer');
+  if(rodape)rodape.parentNode.insertBefore(document.getElementById('compartilhar'),rodape);
+})();
+</script>
 
-    $("btnExemplo").addEventListener("click", e => {
-      e.stopPropagation();
-      carregarExemplo();
-    });
+<script>
+(function(){
+  var comp=document.getElementById('compartilhar');
+  var fav=document.getElementById('btnFavorito')||document.getElementById('btnFavoritoXml');
+  if(comp&&fav){var sec=fav.closest('section')||fav.parentNode;sec.parentNode.insertBefore(comp,sec.nextSibling)}
+})();
+</script>
 
-    arq.addEventListener("change", () => lerArquivos(arq.files));
+<script>
+(function(){
+  var comp=document.getElementById('compartilhar');
+  var fav=document.querySelector('.favorito')||document.getElementById('btnFavoritoXml');
+  if(comp&&fav){var alvo=fav.closest('section')||fav;alvo.parentNode.insertBefore(comp,alvo.nextSibling)}
+})();
+</script>
 
-    document.addEventListener("dragover", e => {
-      e.preventDefault();
-      dropzone.classList.add("drag-over");
-    });
+<script>
+(function(){
+  var comp=document.getElementById('compartilhar'),rodape=document.querySelector('footer');
+  if(comp&&rodape&&!document.getElementById('linhaFinal')){
+    var linha=document.createElement('div');linha.id='linhaFinal';
+    linha.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 10px';
+    comp.parentNode.insertBefore(linha,comp);
+    linha.appendChild(rodape);linha.appendChild(comp);
+    rodape.style.margin='0';comp.style.margin='0';
+  }
+})();
+</script>
 
-    document.addEventListener("dragleave", e => {
-      if (!e.relatedTarget) dropzone.classList.remove("drag-over");
-    });
 
-    document.addEventListener("drop", e => {
-      e.preventDefault();
-      dropzone.classList.remove("drag-over");
-      if (e.dataTransfer && e.dataTransfer.files.length) {
-        lerArquivos(e.dataTransfer.files);
-      }
-    });
-
-    // Ações principais
-    $("btnExcel").addEventListener("click", () => {
-      if (!transacoes.length) return;
-      let saldo = 0;
-      const linhas = [["Data", "Descrição", "Tipo", "Valor", "Saldo acumulado", "Arquivo"]];
-      for (const t of transacoes) {
-        saldo += t.valor;
-        linhas.push([t.data, t.descricao, t.tipo, t.valor, Math.round(saldo * 100) / 100, t.arquivo]);
-      }
-      gerarXlsx(linhas, "extrato.xlsx");
-      showToast("Planilha extrato.xlsx baixada");
-    });
-
-    $("btnPdf").addEventListener("click", () => window.print());
-
-    $("btnLimpar").addEventListener("click", () => {
-      transacoes = [];
-      bancoNome = "";
-      contaNumero = "";
-      arquivosCarregados.clear();
-      filtroAtual = "todos";
-      termoBusca = "";
-      $("busca").value = "";
-      $("arq").value = "";
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "todos"));
-      render();
-      showToast("Extrato limpo");
-    });
-
-    // Busca e filtros
-    $("busca").addEventListener("input", e => {
-      termoBusca = e.target.value;
-      renderTabela();
-    });
-
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        filtroAtual = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
-        renderTabela();
-      });
-    });
-
-    // Favoritos & Compartilhamento
-    $("btnFavorito").addEventListener("click", () => {
-      const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
-      const dica = $("favDica");
-      dica.textContent = "Para favoritar: aperte " + (isMac ? "Command + D" : "Ctrl + D") + " ou toque na estrela da barra de endereço.";
-      dica.classList.remove("hidden");
-    });
-
-    (function () {
-      const url = location.href.split("#")[0];
-      const titulo = document.title;
-      $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent("Olha isso: conversor de extrato OFX pra Excel, grátis e sem enviar seu extrato pra ninguém: " + url);
-      $("shareFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
-      $("shareX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(titulo) + "&url=" + encodeURIComponent(url);
-
-      $("btnCopiarLink").addEventListener("click", async () => {
-        const ok = await copiarTexto(url);
-        if (ok) showToast("Link copiado para a área de transferência");
-        else showToast("Não foi possível copiar o link", true);
-      });
-    })();
-  </script>
-</body>
-</html>
+<style>#linguasOfx{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.5);border-radius:999px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px;margin:14px 0}</style>
+<select id="linguasOfx" aria-label="Idioma / Language">
+<option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option><option value="it">🇮🇹 Italiano</option><option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="ar">🇸🇦 العربية</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option></select>
+<script>
+// línguas + compartilhar como botão (bloqueador não esconde)
+(function(){
+ const dic={"en": {"Ferramenta empresarial · verde de Excel": "Business tool · Excel green", "Extrato OFX": "OFX statement", "virando": "becoming", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "Your bank gives you an OFX file no program opens properly. Here it becomes a spreadsheet: date, description, amount and balance, ready to check, add up and send to your accountant.", "Toque para escolher o extrato OFX": "Tap to choose the OFX statement", "ou arraste o arquivo pra cá · pode ser mais de um": "or drag the file here · more than one is fine", "Baixar Excel": "Download Excel", "Gerar PDF": "Generate PDF", "Limpar": "Clear", "Privado de verdade:": "Truly private:", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "your statement is read here, in your browser. Nothing is sent to any server, no signup, no ads. A bank statement is not something to upload to a strange site — and here you don't.", "Gostou? Salva nos favoritos ⭐": "Liked it? Bookmark it ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "You won't regret it: when the statement arrives, the tool is already waiting for you.", "Adicionar aos favoritos": "Add to bookmarks", "Compartilhar no WhatsApp": "Share on WhatsApp", "Feito pelo Klinger ·": "Made by Klinger ·", "🏠 Confira outros projetos": "🏠 See other projects", "🔗 Copiar link": "🔗 Copy link"}, "es": {"Ferramenta empresarial · verde de Excel": "Herramienta empresarial · verde Excel", "Extrato OFX": "Extracto OFX", "virando": "convirtiéndose en", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "Tu banco te entrega un OFX que ningún programa abre bien. Aquí se vuelve planilla: fecha, descripción, valor y saldo, listo para revisar, sumar y enviar al contador.", "Toque para escolher o extrato OFX": "Toca para elegir el extracto OFX", "ou arraste o arquivo pra cá · pode ser mais de um": "o arrastra el archivo aquí · puede ser más de uno", "Baixar Excel": "Descargar Excel", "Gerar PDF": "Generar PDF", "Limpar": "Limpiar", "Privado de verdade:": "Privado de verdad:", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "tu extracto se lee aquí, en tu navegador. Nada se envía a ningún servidor, sin registro y sin anuncios.", "Gostou? Salva nos favoritos ⭐": "¿Te gustó? Guárdalo en favoritos ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "No te arrepentirás: cuando llegue el extracto, la herramienta ya te espera.", "Adicionar aos favoritos": "Agregar a favoritos", "Compartilhar no WhatsApp": "Compartir en WhatsApp", "Feito pelo Klinger ·": "Hecho por Klinger ·", "🏠 Confira outros projetos": "🏠 Mira otros proyectos", "🔗 Copiar link": "🔗 Copiar enlace"}, "it": {"Ferramenta empresarial · verde de Excel": "Strumento aziendale · verde Excel", "Extrato OFX": "Estratto OFX", "virando": "diventa", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "La banca ti dà un OFX che nessun programma apre bene. Qui diventa foglio: data, descrizione, importo e saldo, pronto da controllare e inviare al commercialista.", "Toque para escolher o extrato OFX": "Tocca per scegliere l'estratto OFX", "ou arraste o arquivo pra cá · pode ser mais de um": "o trascina il file qui · anche più di uno", "Baixar Excel": "Scarica Excel", "Gerar PDF": "Genera PDF", "Limpar": "Pulisci", "Privado de verdade:": "Davvero privato:", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "il tuo estratto viene letto qui, nel browser. Nulla viene inviato a server, senza registrazione e senza pubblicità.", "Gostou? Salva nos favoritos ⭐": "Ti piace? Salvalo nei preferiti ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "Non te ne pentirai: quando arriva l'estratto, lo strumento ti aspetta.", "Adicionar aos favoritos": "Aggiungi ai preferiti", "Compartilhar no WhatsApp": "Condividi su WhatsApp", "Feito pelo Klinger ·": "Creato da Klinger ·", "🏠 Confira outros projetos": "🏠 Vedi altri progetti", "🔗 Copiar link": "🔗 Copia link"}, "zh": {"Ferramenta empresarial · verde de Excel": "企业工具 · Excel 绿", "Extrato OFX": "OFX 对账单", "virando": "变成", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "银行给您的 OFX 文件没有程序能好好打开。在这里它变成电子表格：日期、描述、金额和余额，可核对、汇总并发送给会计。", "Toque para escolher o extrato OFX": "点击选择 OFX 对账单", "ou arraste o arquivo pra cá · pode ser mais de um": "或将文件拖到此处 · 可以多个", "Baixar Excel": "下载 Excel", "Gerar PDF": "生成 PDF", "Limpar": "清除", "Privado de verdade:": "真正私密：", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "您的对账单在此浏览器中读取。不发送到任何服务器，无需注册，无广告。", "Gostou? Salva nos favoritos ⭐": "喜欢吗？收藏它 ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "您不会后悔：对账单到达时，工具已在等您。", "Adicionar aos favoritos": "添加到收藏", "Compartilhar no WhatsApp": "分享到 WhatsApp", "Feito pelo Klinger ·": "由 Klinger 制作 ·", "🏠 Confira outros projetos": "🏠 查看其他项目", "🔗 Copiar link": "🔗 复制链接"}, "ja": {"Ferramenta empresarial · verde de Excel": "ビジネスツール · Excel グリーン", "Extrato OFX": "OFX 明細", "virando": "が", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "銀行の OFX ファイルはどのプログラムでも開けません。ここでは日付、説明、金額、残高の表になり、確認して会計士に送れます。", "Toque para escolher o extrato OFX": "タップして OFX 明細を選択", "ou arraste o arquivo pra cá · pode ser mais de um": "またはファイルをここにドラッグ · 複数可", "Baixar Excel": "Excel をダウンロード", "Gerar PDF": "PDF を生成", "Limpar": "クリア", "Privado de verdade:": "本当にプライベート：", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "明細はブラウザで読み取られます。サーバー送信なし、登録なし、広告なし。", "Gostou? Salva nos favoritos ⭐": "気に入りましたか？ブックマーク ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "後悔しません：明細が届くとき、ツールが待っています。", "Adicionar aos favoritos": "ブックマークに追加", "Compartilhar no WhatsApp": "WhatsApp で共有", "Feito pelo Klinger ·": "Klinger 制作 ·", "🏠 Confira outros projetos": "🏠 他のプロジェクト", "🔗 Copiar link": "🔗 リンクをコピー"}, "ko": {"Ferramenta empresarial · verde de Excel": "비즈니스 도구 · Excel 그린", "Extrato OFX": "OFX 명세서", "virando": "가", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "은행 OFX 파일은 어떤 프로그램도 제대로 열지 못합니다. 여기서는 날짜, 설명, 금액, 잔액 표가 되어 확인하고 회계사에게 보낼 수 있습니다.", "Toque para escolher o extrato OFX": "탭하여 OFX 명세서 선택", "ou arraste o arquivo pra cá · pode ser mais de um": "또는 파일을 여기로 끌어오기 · 여러 개 가능", "Baixar Excel": "Excel 다운로드", "Gerar PDF": "PDF 생성", "Limpar": "지우기", "Privado de verdade:": "진정한 개인정보 보호:", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "명세서는 브라우저에서 읽힙니다. 서버 전송 없음, 가입 없음, 광고 없음.", "Gostou? Salva nos favoritos ⭐": "마음에 드나요? 북마크 ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "후회하지 않을 거예요: 명세서가 도착하면 도구가 기다립니다.", "Adicionar aos favoritos": "북마크에 추가", "Compartilhar no WhatsApp": "WhatsApp 공유", "Feito pelo Klinger ·": "Klinger 제작 ·", "🏠 Confira outros projetos": "🏠 다른 프로젝트 보기", "🔗 Copiar link": "🔗 링크 복사"}, "ar": {"Ferramenta empresarial · verde de Excel": "أداة أعمال · أخضر Excel", "Extrato OFX": "كشف OFX", "virando": "يصبح", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "يعطيك البنك ملف OFX لا يفتحه أي برنامج جيدًا. هنا يصبح جدولًا: التاريخ والوصف والمبلغ والرصيد، جاهزًا للمراجعة والإرسال للمحاسب.", "Toque para escolher o extrato OFX": "انقر لاختيار كشف OFX", "ou arraste o arquivo pra cá · pode ser mais de um": "أو اسحب الملف هنا · يمكن أكثر من واحد", "Baixar Excel": "تنزيل Excel", "Gerar PDF": "إنشاء PDF", "Limpar": "مسح", "Privado de verdade:": "خصوصية حقيقية:", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "يُقرأ كشفك هنا في المتصفح. لا يُرسل شيء لأي خادم، دون تسجيل ودون إعلانات.", "Gostou? Salva nos favoritos ⭐": "أعجبك؟ احفظه في المفضلة ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "لن تندم: عند وصول الكشف، الأداة بانتظارك.", "Adicionar aos favoritos": "إضافة للمفضلة", "Compartilhar no WhatsApp": "مشاركة عبر WhatsApp", "Feito pelo Klinger ·": "صنعه Klinger ·", "🏠 Confira outros projetos": "🏠 مشاريع أخرى", "🔗 Copiar link": "🔗 نسخ الرابط"}, "fr": {"Ferramenta empresarial · verde de Excel": "Outil entreprise · vert Excel", "Extrato OFX": "Relevé OFX", "virando": "devient", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "Votre banque vous donne un OFX qu'aucun programme n'ouvre bien. Ici il devient tableur : date, description, montant et solde, prêt à vérifier et envoyer au comptable.", "Toque para escolher o extrato OFX": "Touchez pour choisir le relevé OFX", "ou arraste o arquivo pra cá · pode ser mais de um": "ou glissez le fichier ici · plusieurs possibles", "Baixar Excel": "Télécharger Excel", "Gerar PDF": "Générer PDF", "Limpar": "Effacer", "Privado de verdade:": "Vraiment privé :", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "votre relevé est lu ici, dans votre navigateur. Rien n'est envoyé à un serveur, sans inscription ni pub.", "Gostou? Salva nos favoritos ⭐": "Vous aimez ? Mettez-le en favori ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "Vous ne le regretterez pas : quand le relevé arrive, l'outil vous attend.", "Adicionar aos favoritos": "Ajouter aux favoris", "Compartilhar no WhatsApp": "Partager sur WhatsApp", "Feito pelo Klinger ·": "Créé par Klinger ·", "🏠 Confira outros projetos": "🏠 Autres projets", "🔗 Copiar link": "🔗 Copier le lien"}, "de": {"Ferramenta empresarial · verde de Excel": "Business-Tool · Excel-Grün", "Extrato OFX": "OFX-Auszug", "virando": "wird", "O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.": "Ihre Bank gibt eine OFX-Datei, die kein Programm richtig öffnet. Hier wird sie zur Tabelle: Datum, Beschreibung, Betrag und Saldo, bereit zum Prüfen und Senden an den Steuerberater.", "Toque para escolher o extrato OFX": "Tippen, um OFX-Auszug zu wählen", "ou arraste o arquivo pra cá · pode ser mais de um": "oder Datei hierher ziehen · mehrere möglich", "Baixar Excel": "Excel herunterladen", "Gerar PDF": "PDF erstellen", "Limpar": "Löschen", "Privado de verdade:": "Wirklich privat:", "seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.": "Ihr Auszug wird hier im Browser gelesen. Nichts wird an Server gesendet, ohne Anmeldung, ohne Werbung.", "Gostou? Salva nos favoritos ⭐": "Gefällt es? Lesezeichen setzen ⭐", "Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.": "Sie werden es nicht bereuen: Wenn der Auszug kommt, wartet das Tool.", "Adicionar aos favoritos": "Zu Lesezeichen hinzufügen", "Compartilhar no WhatsApp": "Per WhatsApp teilen", "Feito pelo Klinger ·": "Von Klinger gemacht ·", "🏠 Confira outros projetos": "🏠 Andere Projekte", "🔗 Copiar link": "🔗 Link kopieren"}};
+ const sel=document.getElementById('linguasOfx');
+ const mono=document.querySelector('.mono'); if(mono)mono.after(sel);
+ sel.value=localStorage.getItem('lingua-ofx')||'pt';
+ const nos=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const t=n.textContent.trim();if(t&&dic.en[t])nos.push([n,t]);}
+ function aplicar(){const d=dic[sel.value];nos.forEach(([node,txt])=>node.textContent=d?d[txt]:txt);
+  document.documentElement.lang=sel.value;document.documentElement.dir=sel.value==='ar'?'rtl':'ltr';
+  localStorage.setItem('lingua-ofx',sel.value);}
+ sel.addEventListener('change',aplicar);aplicar();
+ const url=location.href.split('#')[0],titulo=document.title;
+ const abrir=u=>window.open(u,'_blank');
+ const wa=document.getElementById('shareWa'),fb=document.getElementById('shareFb'),x=document.getElementById('shareX'),wa2=document.getElementById('shareWa2');
+ if(wa)wa.onclick=()=>abrir('https://wa.me/?text='+encodeURIComponent(titulo+' '+url));
+ if(wa2)wa2.onclick=()=>abrir('https://wa.me/?text='+encodeURIComponent(titulo+' '+url));
+ if(fb)fb.onclick=()=>abrir('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url));
+ if(x)x.onclick=()=>abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent(titulo)+'&url='+encodeURIComponent(url));
+})();
+</script>
+</body></html>
