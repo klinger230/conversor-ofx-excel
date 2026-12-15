@@ -29,7 +29,7 @@ footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
 
 @media print{
  body{background:#fff;color:#111}
- .drop,.btns,footer,a[href="https://klingersa.com.br/"]{display:none!important}
+ .drop,.btns,footer,.mono,h1,.lede,.favorito,a[href="https://klingersa.com.br/"]{display:none!important}
  h1{color:#111}h1 em{color:#16a34a}.lede{color:#333}
  .card{background:#f0fdf4;border-color:#16a34a}.card span{color:#555}
  table{background:#fff}th{color:#16a34a}th,td{border-bottom:1px solid #ddd;color:#111}
@@ -49,6 +49,17 @@ footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
 </div>
 <div id="saida"></div>
 <div class="priv"><b>Privado de verdade:</b> seu extrato é lido aqui, no seu navegador. Nada é enviado para servidor nenhum, sem cadastro e sem anúncio. Extrato bancário não é coisa pra subir em site estranho — e aqui você não sobe.</div>
+
+<div class="favorito" style="margin:22px 0;padding:18px;border:1px solid rgba(74,222,128,.4);border-radius:18px;background:rgba(22,163,74,.08);display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<div style="flex:1;min-width:220px"><b>Gostou? Salva nos favoritos ⭐</b><div style="opacity:.85;margin-top:4px;line-height:1.5">Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.</div></div>
+<button id="btnFavorito" style="border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff">Adicionar aos favoritos</button>
+</div>
+<script>
+document.getElementById('btnFavorito').addEventListener('click',function(){
+  var isMac=/Mac/i.test(navigator.platform);
+  alert('Pra favoritar: aperte '+(isMac?'Command + D':'Ctrl + D')+' ou toque na estrela da barra de endereço. Pronto, a gente fica guardadinho aqui pra você.');
+});
+</script>
 <footer>Feito pelo Klinger · <a href="https://klingersa.com.br/" style="color:#4ade80">klingersa.com.br</a></footer>
 </div>
 <a href="https://klingersa.com.br/" target="_blank" rel="noopener" style="position:fixed;right:16px;bottom:16px;z-index:9999;background:#ff4b1f;color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)">🏠 Confira outros projetos</a>
