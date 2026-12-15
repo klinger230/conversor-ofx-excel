@@ -49,6 +49,14 @@ table th,table td{padding:16px 18px!important}
 .priv{padding:24px 26px!important;line-height:1.75!important;margin-top:30px}
 .favorito{margin:30px 0!important;padding:26px!important}
 footer{margin-top:48px!important}
+
+/* celular sem quebrar: nada passa por cima de nada */
+@media(max-width:640px){
+  html,body{overflow-x:hidden}
+  .wrap{padding:84px 18px 90px!important}
+  h1{font-size:34px!important;line-height:1.12!important}
+  table{display:block;overflow-x:auto}
+}
 </style><meta property="og:title" content="Conversor de Extrato OFX para Excel">
 <meta property="og:description" content="O extrato do banco virando planilha: entrou, saiu, saldo e PDF limpo pro contador. Sem enviar nada.">
 <meta property="og:type" content="website">
