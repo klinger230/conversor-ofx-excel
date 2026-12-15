@@ -26,6 +26,16 @@ th{color:#4ade80;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .priv{background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:16px 18px;line-height:1.55;color:#d6efdf}
 footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
 @media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}button{flex:1}}
+
+@media print{
+ body{background:#fff;color:#111}
+ .drop,.btns,footer,a[href="https://klingersa.com.br/"]{display:none!important}
+ h1{color:#111}h1 em{color:#16a34a}.lede{color:#333}
+ .card{background:#f0fdf4;border-color:#16a34a}.card span{color:#555}
+ table{background:#fff}th{color:#16a34a}th,td{border-bottom:1px solid #ddd;color:#111}
+ .pos{color:#16a34a}.neg{color:#dc2626}
+ .priv{background:#f0fdf4;color:#14532d;border-color:#16a34a}
+}
 </style></head><body><div class="wrap">
 <span class="mono">Ferramenta empresarial · verde de Excel</span>
 <h1>Extrato OFX<br>virando <em>Excel</em>.</h1>
