@@ -63,6 +63,56 @@ footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
 <a href="https://wa.me/?text=Olha%20isso%3A%20conversor%20de%20extrato%20OFX%20pra%20Excel%2C%20gr%C3%A1tis%20e%20sem%20enviar%20seu%20extrato%20pra%20ningu%C3%A9m%3A%20https%3A%2F%2Fklinger230.github.io%2Fconversor-ofx-excel%2F" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;text-decoration:none;border:1px solid rgba(74,222,128,.5);color:inherit">Compartilhar no WhatsApp</a>
 </div>
 <script>
+// Excel de verdade (.xlsx) gerado no navegador, sem biblioteca
+function gerarXlsx(linhas, nomeArquivo){
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colLetra=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+  let sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  linhas.forEach((linha,i)=>{
+    sheet+='<row r="'+(i+1)+'">';
+    linha.forEach((v,j)=>{
+      const ref=colLetra(j)+(i+1);
+      if(typeof v==='number'&&isFinite(v)) sheet+='<c r="'+ref+'"><v>'+v+'</v></c>';
+      else sheet+='<c r="'+ref+'" t="inlineStr"><is><t>'+esc(v==null?'':v)+'</t></is></c>';
+    });
+    sheet+='</row>';
+  });
+  sheet+='</sheetData></worksheet>';
+  const arquivos={
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Planilha" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml':sheet
+  };
+  const enc=new TextEncoder();
+  const tabelaCrc=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tabelaCrc[n]=c>>>0}
+  const crc32=bytes=>{let c=0xFFFFFFFF;for(const b of bytes)c=tabelaCrc[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const partes=[],central=[];let offset=0;
+  for(const [nome,conteudo] of Object.entries(arquivos)){
+    const nomeB=enc.encode(nome),dados=enc.encode(conteudo),crc=crc32(dados);
+    const local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(8,0,true);
+    local.setUint32(14,crc,true);local.setUint32(18,dados.length,true);local.setUint32(22,dados.length,true);
+    local.setUint16(26,nomeB.length,true);
+    partes.push(new Uint8Array(local.buffer),nomeB,dados);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,dados.length,true);cen.setUint32(24,dados.length,true);
+    cen.setUint16(28,nomeB.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),nomeB);
+    offset+=30+nomeB.length+dados.length;
+  }
+  let tamCentral=0;central.forEach(p=>tamCentral+=p.length);
+  const fim=new DataView(new ArrayBuffer(22));
+  fim.setUint32(0,0x06054b50,true);
+  const qtd=Object.keys(arquivos).length;
+  fim.setUint16(8,qtd,true);fim.setUint16(10,qtd,true);
+  fim.setUint32(12,tamCentral,true);fim.setUint32(16,offset,true);
+  const blob=new Blob([...partes,...central,new Uint8Array(fim.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nomeArquivo;a.click();
+}
+
 document.getElementById('btnFavorito').addEventListener('click',function(){
   var isMac=/Mac/i.test(navigator.platform);
   var d=document.getElementById('favDica');
@@ -119,11 +169,9 @@ function mostrar(){
 }
 document.getElementById('btnExcel').onclick=()=>{
   let saldo=0;
-  const csv=['Data;Descrição;Tipo;Valor;Saldo acumulado;Arquivo'];
-  for(const t of transacoes){saldo+=t.valor;
-    csv.push([t.data,'"'+t.descricao.replace(/"/g,'""')+'"',t.tipo,t.valor.toFixed(2).replace('.',','),saldo.toFixed(2).replace('.',','),t.arquivo].join(';'))}
-  const blob=new Blob(['\ufeff'+csv.join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='extrato.csv';a.click();
+  const linhas=[['Data','Descrição','Tipo','Valor','Saldo acumulado','Arquivo']];
+  for(const t of transacoes){saldo+=t.valor;linhas.push([t.data,t.descricao,t.tipo,t.valor,Math.round(saldo*100)/100,t.arquivo])}
+  gerarXlsx(linhas,'extrato.xlsx');
 };
 document.getElementById('btnPdf').onclick=()=>window.print();
 document.getElementById('btnLimpar').onclick=()=>{transacoes=[];const banco=window._banco||'';
