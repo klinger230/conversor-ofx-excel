@@ -36,7 +36,12 @@ footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
  .pos{color:#16a34a}.neg{color:#dc2626}
  .priv{background:#f0fdf4;color:#14532d;border-color:#16a34a}
 }
-</style></head><body><div class="wrap">
+</style><meta property="og:title" content="Conversor de Extrato OFX para Excel">
+<meta property="og:description" content="O extrato do banco virando planilha: entrou, saiu, saldo e PDF limpo pro contador. Sem enviar nada.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klinger230.github.io/conversor-ofx-excel/">
+<meta name="twitter:card" content="summary">
+</head><body><div class="wrap">
 <span class="mono">Ferramenta empresarial · verde de Excel</span>
 <h1>Extrato OFX<br>virando <em>Excel</em>.</h1>
 <p class="lede">O banco te entrega um arquivo OFX que nenhum programa abre direito. Aqui ele vira planilha: data, descrição, valor e saldo, prontinho pra conferir, somar e mandar pro contador.</p>
@@ -52,12 +57,17 @@ footer{color:#7fae8e;font-size:13px;margin-top:34px;line-height:1.6}
 
 <div class="favorito" style="margin:22px 0;padding:18px;border:1px solid rgba(74,222,128,.4);border-radius:18px;background:rgba(22,163,74,.08);display:flex;gap:14px;align-items:center;flex-wrap:wrap">
 <div style="flex:1;min-width:220px"><b>Gostou? Salva nos favoritos ⭐</b><div style="opacity:.85;margin-top:4px;line-height:1.5">Aqui você não vai se arrepender: quando o extrato chegar, a ferramenta já está te esperando.</div></div>
+<p id="favDica" style="display:none;width:100%;margin:4px 0 0;line-height:1.55"></p>
 <button id="btnFavorito" style="border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff">Adicionar aos favoritos</button>
+
+<a href="https://wa.me/?text=Olha%20isso%3A%20conversor%20de%20extrato%20OFX%20pra%20Excel%2C%20gr%C3%A1tis%20e%20sem%20enviar%20seu%20extrato%20pra%20ningu%C3%A9m%3A%20https%3A%2F%2Fklinger230.github.io%2Fconversor-ofx-excel%2F" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;text-decoration:none;border:1px solid rgba(74,222,128,.5);color:inherit">Compartilhar no WhatsApp</a>
 </div>
 <script>
 document.getElementById('btnFavorito').addEventListener('click',function(){
   var isMac=/Mac/i.test(navigator.platform);
-  alert('Pra favoritar: aperte '+(isMac?'Command + D':'Ctrl + D')+' ou toque na estrela da barra de endereço. Pronto, a gente fica guardadinho aqui pra você.');
+  var d=document.getElementById('favDica');
+  d.textContent='Pra favoritar: aperte '+(isMac?'Command + D':'Ctrl + D')+' ou toque na estrela da barra de endereço. Pronto, a gente fica guardadinho aqui pra você.';
+  d.style.display='block';
 });
 </script>
 <footer>Feito pelo Klinger · <a href="https://klingersa.com.br/" style="color:#4ade80">klingersa.com.br</a></footer>
